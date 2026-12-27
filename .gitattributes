@@ -1,0 +1,28 @@
+# 统一换行符，避免 Windows 上提交后 OpenWrt 的 sh 脚本带着 CRLF 无法执行。
+* text=auto
+
+# 这些文件强制在仓库和工作区都使用 LF
+*.sh text eol=lf
+*.go text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.md text eol=lf
+*.svg text eol=lf
+files/lans text eol=lf
+files/etc/init.d/lanshare text eol=lf
+files/* text eol=lf
+web/* text eol=lf
+tests/*.sh text eol=lf
+
+# 二进制资源保持原样
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.zip binary
+*.gz binary
+*.tar binary
+*.woff binary
+*.woff2 binary

@@ -1,0 +1,57 @@
+# ============================================================
+# LanShare P2P - Git ignore rules
+# ============================================================
+
+# 本地 Go 工具链（go1.23.6 zip 和解压后的 tools/go）——体积很大，不要上传
+/tools/
+
+# 本地构建产物。建议把各架构压缩包作为 GitHub Releases 附件上传。
+# 如果你就是想把 release/ 里的安装包直接提交进仓库，删掉下面这一行即可。
+/release/
+/dist/
+/build/
+/out/
+
+# 测试、下载与调试产物
+/test-artifacts/
+/test-results/
+/playwright-report/
+/downloads/
+*.crdownload
+*.part
+*.tmp
+*.log
+*.pid
+*.test
+*.exe
+*.prof
+coverage.*
+
+# 证书、私钥和本地配置（由路由器在运行时生成，不应提交）
+*.pem
+*.key
+*.crt
+*.csr
+*.p12
+*.pfx
+.env
+.env.*
+lanshare.conf
+
+# 编辑器 / IDE
+.idea/
+.vscode/
+*.code-workspace
+*.swp
+*.swo
+*~
+
+# 操作系统生成的文件
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+
+# 依赖与缓存
+/node_modules/
+/.cache/

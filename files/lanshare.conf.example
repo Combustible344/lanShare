@@ -1,0 +1,14 @@
+# LanShare P2P configuration for OpenWrt
+#
+# Listen address and port. Default listens on all interfaces; OpenWrt's default
+# firewall rejects unsolicited WAN input. For extra safety you can bind only the
+# LAN address, for example 192.168.1.1:8443.
+LANSHARE_LISTEN=0.0.0.0:8443
+
+# Directory for the auto-generated local CA and HTTPS certificate.
+LANSHARE_CERT_DIR=/etc/lanshare/tls
+
+# Optional daemon arguments appended to the service command, for example:
+# LANSHARE_EXTRA_ARGS="-grace 8s -offer-ttl 15m -max-conns 48"
+# Do not disable TLS here: browsers require HTTPS for WebRTC.
+LANSHARE_EXTRA_ARGS=""

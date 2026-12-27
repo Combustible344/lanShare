@@ -1,0 +1,51 @@
+#!/bin/sh /etc/rc.common
+
+# LanShare P2P signaling daemon for OpenWrt.
+# Only small signaling messages pass through this process; file bytes never do.
+
+START=95
+STOP=10
+USE_PROCD=1
+
+NAME=lanshare
+BIN=/usr/sbin/lanshare
+CONF=/etc/lanshare.conf
+
+start_service() {
+	if [ ! -x "$BIN" ]; then
+		logger -t lanshare "binary not found: $BIN" 2>/dev/null || true
+		return 1
+	fi
+	if [ ! -r "$CONF" ]; then
+		logger -t lanshare "config not found: $CONF" 2>/dev/null || true
+		return 1
+	fi
+
+	LANSHARE_LISTEN="0.0.0.0:8443"
+	LANSHARE_CERT_DIR="/etc/lanshare/tls"
+	LANSHARE_EXTRA_ARGS=""
+	# shellcheck disable=SC1090
+	. "$CONF"
+	[ -n "${LANSHARE_LISTEN:-}" ] || LANSHARE_LISTEN="0.0.0.0:8443"
+	[ -n "${LANSHARE_CERT_DIR:-}" ] || LANSHARE_CERT_DIR="/etc/lanshare/tls"
+	LANSHARE_EXTRA_ARGS=${LANSHARE_EXTRA_ARGS:-}
+
+	mkdir -p "$LANSHARE_CERT_DIR" || return 1
+	chmod 700 "$LANSHARE_CERT_DIR" 2>/dev/null || true
+
+	procd_open_instance
+	# Word splitting of LANSHARE_EXTRA_ARGS is intentional: it holds optional
+	# flags such as "-grace 8s -offer-ttl 15m".
+	# shellcheck disable=SC2086
+	procd_set_param command "$BIN" -listen "$LANSHARE_LISTEN" -cert-dir "$LANSHARE_CERT_DIR" $LANSHARE_EXTRA_ARGS
+	procd_set_param respawn 3600 5 5
+	procd_set_param term_timeout 5
+	procd_set_param stdout 1
+	procd_set_param stderr 1
+	procd_close_instance
+}
+
+reload_service() {
+	stop
+	start
+}
