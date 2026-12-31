@@ -37,7 +37,7 @@ if [ "$i" -ge 30 ]; then
 fi
 
 grep -q '"service":"lanshare"' "$TMP/health.json"
-grep -q '"version":"2.1.0"' "$TMP/health.json"
+grep -q '"version":"2.2.0"' "$TMP/health.json"
 grep -q '"online":0' "$TMP/health.json"
 curl -fsSk --max-time 3 https://127.0.0.1:18445/ -o "$TMP/index.html"
 grep -q '局域网快传' "$TMP/index.html"

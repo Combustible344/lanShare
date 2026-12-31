@@ -64,7 +64,7 @@ chmod 755 /etc/rc.common
 [ -x /usr/sbin/lanshare ] && [ -x /etc/init.d/lanshare ]
 [ -x /usr/bin/lans ]
 grep -q '^LANSHARE_LISTEN=0.0.0.0:9555$' /etc/lanshare.conf
-/usr/sbin/lanshare -version | grep -q 'lanshare 2.1.0'
+/usr/sbin/lanshare -version | grep -q 'lanshare 2.2.0'
 /usr/bin/lans status | grep -q '未运行'
 /usr/bin/lans cert | grep -q '证书尚未生成'
 (cd "$TMP/x-amd64/lanshare-amd64" && sh uninstall.sh >/dev/null)

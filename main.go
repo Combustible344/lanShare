@@ -20,7 +20,7 @@ import (
 //go:embed web
 var embeddedWeb embed.FS
 
-const version = "2.1.0"
+const version = "2.2.0"
 
 const contentSecurityPolicy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' ws: wss:; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'"
 

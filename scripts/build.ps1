@@ -82,7 +82,7 @@ foreach ($target in $targets) {
 	Copy-Item -LiteralPath (Join-Path $root "files\lans") -Destination (Join-Path $bundle "lans")
 	Copy-Item -LiteralPath (Join-Path $root "README.md") -Destination (Join-Path $bundle "README.md")
 	$archText = @(
-		"LanShare P2P 2.1.0"
+		"LanShare P2P 2.2.0"
 		"Target: $($target.Desc)"
 		"Go target: GOOS=linux GOARCH=$($target.Arch)"
 		($target.Extra.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join " "

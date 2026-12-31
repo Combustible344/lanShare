@@ -149,7 +149,16 @@ export async function waitFor(page, expression, label, timeout = 15000) {
 }
 
 export async function newPage(cdp, options) {
-	const opts = Object.assign({ width: 1440, height: 1000, label: 'page', url: 'about:blank' }, options);
+	const opts = Object.assign({
+		width: 1440,
+		height: 1000,
+		label: 'page',
+		url: 'about:blank',
+		mobile: false,
+		touch: false,
+		userAgent: null,
+		platform: null
+	}, options);
 	const { browserContextId } = await cdp.send('Target.createBrowserContext', { disposeOnDetach: false });
 	const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank', browserContextId });
 	const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
@@ -173,7 +182,13 @@ export async function newPage(cdp, options) {
 	await cdp.send('Runtime.enable', {}, sessionId);
 	await cdp.send('Log.enable', {}, sessionId);
 	await cdp.send('DOM.enable', {}, sessionId);
-	await cdp.send('Emulation.setDeviceMetricsOverride', { width: opts.width, height: opts.height, deviceScaleFactor: 1, mobile: false }, sessionId);
+	await cdp.send('Emulation.setDeviceMetricsOverride', { width: opts.width, height: opts.height, deviceScaleFactor: 1, mobile: !!opts.mobile }, sessionId);
+	if (opts.touch) {
+		await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 }, sessionId);
+	}
+	if (opts.userAgent) {
+		await cdp.send('Emulation.setUserAgentOverride', { userAgent: opts.userAgent, platform: opts.platform || '' }, sessionId);
+	}
 	if (opts.preScript) {
 		await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: opts.preScript }, sessionId);
 	}

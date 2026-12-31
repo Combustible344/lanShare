@@ -62,9 +62,9 @@ if (cd "$STAGE" && sh install.sh --no-start --extra-args 'bad;rm -rf /' >/dev/nu
 if (cd "$STAGE" && sh install.sh --bogus >/dev/null 2>&1); then echo 'unknown option accepted' >&2; exit 1; fi
 
 echo '--- installed binary runs'
-/usr/sbin/lanshare -version | grep -q 'lanshare 2.1.0'
+/usr/sbin/lanshare -version | grep -q 'lanshare 2.2.0'
 /usr/bin/lans help | grep -q 'lans status'
-/usr/bin/lans version | grep -q 'lans 管理脚本 2.1.0'
+/usr/bin/lans version | grep -q 'lans 管理脚本 2.2.0'
 /usr/bin/lans config | grep -q 'LANSHARE_LISTEN=0.0.0.0:9445'
 /usr/bin/lans status | grep -q '未运行'
 

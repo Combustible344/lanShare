@@ -79,8 +79,8 @@ rm -f /etc/rc.d/S99lanshare
 
 echo '--- static commands'
 /usr/bin/lans help | grep -q 'lans status'
-/usr/bin/lans version | grep -q 'lans 管理脚本 2.1.0'
-/usr/bin/lans version | grep -q 'lanshare 2.1.0'
+/usr/bin/lans version | grep -q 'lans 管理脚本 2.2.0'
+/usr/bin/lans version | grep -q 'lanshare 2.2.0'
 /usr/bin/lans config | grep -q '^LANSHARE_LISTEN=0.0.0.0:19443$'
 /usr/bin/lans cert | grep -q '证书尚未生成'
 /usr/bin/lans status | grep -q '未运行'

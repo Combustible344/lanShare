@@ -351,8 +351,30 @@
 		return true;
 	}
 
+	function isMobileBrowser() {
+		var ua = navigator.userAgent || '';
+		if (/Android|iPhone|iPad|iPod|Mobile|HarmonyOS|OpenHarmony|Silk|Kindle/i.test(ua)) {
+			return true;
+		}
+		if (navigator.userAgentData && navigator.userAgentData.mobile === true) {
+			return true;
+		}
+		// Catch phones/tablets requesting "desktop site", and touch-first hybrids.
+		if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && navigator.maxTouchPoints > 0) {
+			return true;
+		}
+		// iPadOS 13+ may report a desktop Macintosh UA while still being a touch device.
+		if (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) {
+			return true;
+		}
+		return false;
+	}
+
 	function isFileSystemPickerAvailable() {
-		return typeof window.showSaveFilePicker === 'function' && window.isSecureContext === true;
+		// Chrome on Android exposes showSaveFilePicker, but mobile pickers can
+		// reject immediately (AbortError) or be hidden behind the browser UI.
+		// Mobile devices always use the reliable in-memory + download path.
+		return !isMobileBrowser() && typeof window.showSaveFilePicker === 'function' && window.isSecureContext === true;
 	}
 
 	/* ------------------------------------------------------------------
@@ -585,12 +607,14 @@
 			setConnection('replaced');
 			renderDevices();
 			renderComposer();
+			renderActivity();
 			toast('这台设备已在另一个页面打开，请只保留一个页面。', 'error', 6000);
 			return;
 		}
 		setConnection('reconnecting');
 		renderDevices();
 		renderComposer();
+		renderActivity();
 		scheduleReconnect();
 	}
 
@@ -923,6 +947,12 @@
 		card.dataset.offerCard = offer.id;
 		card.dataset.offerId = offer.id;
 		card.appendChild(offerTop(offer, pill('等待确认', 'pill-warm', true)));
+		var offline = !state.wsReady || state.stopped;
+		if (state.stopped) {
+			addSaveNote(card, '此页面已失效：这台设备已在另一个页面打开，请使用新页面操作。', 'alert', 'is-error');
+		} else if (offline) {
+			addSaveNote(card, '信令连接已断开，正在自动重连；重新连上后才能接受。', 'alert', 'is-warn');
+		}
 		if (offer.kind === 'file' && offer.size >= 128 * 1024 * 1024 && !isFileSystemPickerAvailable()) {
 			addSaveNote(card, '较大文件：当前浏览器会先把它缓存在接收设备内存中，建议用桌面版 Chrome / Edge 接收。', 'alert', 'is-warn');
 		}
@@ -930,7 +960,22 @@
 		var accept = button('accept', offer.id, '接受', 'check', 'btn-accent');
 		var decline = button('decline', offer.id, '拒绝', 'x', 'btn-soft');
 		actions.appendChild(accept);
+		var direct = null;
+		if (offer.kind === 'file' && isFileSystemPickerAvailable()) {
+			// Fallback for desktop browsers whose native save picker is blocked
+			// or misbehaves: receive in memory, then download when complete.
+			direct = button('accept-direct', offer.id, '直接接收下载', 'download', 'btn-ghost');
+			direct.title = '不选择保存位置；接收完成后自动下载。大文件会先占用接收设备内存。';
+			actions.appendChild(direct);
+		}
 		actions.appendChild(decline);
+		if (offline) {
+			accept.disabled = true;
+			decline.disabled = true;
+			if (direct) {
+				direct.disabled = true;
+			}
+		}
 		card.appendChild(actions);
 		return card;
 	}
@@ -2470,7 +2515,7 @@
 	 * User actions
 	 * ------------------------------------------------------------------ */
 
-	async function acceptOffer(offer) {
+	async function acceptOffer(offer, directDownload) {
 		if (!offer || offer.role !== 'receiver' || offer.state !== 'pending' || offer.busy) {
 			return;
 		}
@@ -2480,7 +2525,7 @@
 		}
 		offer.busy = true;
 		var handle = null;
-		if (offer.kind === 'file' && isFileSystemPickerAvailable()) {
+		if (offer.kind === 'file' && !directDownload && isFileSystemPickerAvailable()) {
 			try {
 				/* Call the picker synchronously in the click gesture. */
 				handle = await window.showSaveFilePicker({ suggestedName: safeFileName(offer.name, 'file') });
@@ -2630,6 +2675,8 @@
 		var action = target.dataset.action;
 		if (action === 'accept') {
 			acceptOffer(offer);
+		} else if (action === 'accept-direct') {
+			acceptOffer(offer, true);
 		} else if (action === 'decline') {
 			declineOffer(offer);
 		} else if (action === 'cancel') {

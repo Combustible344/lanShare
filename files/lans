@@ -2,7 +2,7 @@
 # lans - quick management console for LanShare P2P on OpenWrt.
 # Installed as /usr/bin/lans. Uses only BusyBox-compatible shell tools.
 
-VERSION=2.1.0
+VERSION=2.2.0
 CONF=/etc/lanshare.conf
 INIT=/etc/init.d/lanshare
 BIN=/usr/sbin/lanshare
